@@ -1,0 +1,369 @@
+/* =====================================================
+   OSRS Advisor — Stone Tablet Theme
+   Tailwind CSS v4 + Google Fonts + Custom components
+   ===================================================== */
+
+/* Google Fonts — must come before @import "tailwindcss" */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Share+Tech+Mono&display=swap');
+
+@import "tailwindcss";
+
+/* ── Design Tokens ─────────────────────────────────── */
+@theme {
+  /* Stone color ramp */
+  --color-obsidian:      #141414;
+  --color-stone-dark:    #1e1a17;
+  --color-stone:         #241f1a;
+  --color-stone-mid:     #2d2520;
+  --color-stone-light:   #3a302a;
+  --color-stone-rim:     #4a3d33;
+
+  /* Gold / bronze accent */
+  --color-gold:          #f0c040;
+  --color-gold-dim:      #c9a830;
+  --color-bronze:        #c9944a;
+  --color-bronze-dim:    #a07838;
+
+  /* Text tones */
+  --color-parchment:     #d4b896;
+  --color-parchment-dim: #a08060;
+
+  /* Semantic colors */
+  --color-green-osrs:    #4a9e5c;
+  --color-green-bg:      #0f2218;
+  --color-red-osrs:      #c94a4a;
+  --color-red-bg:        #220f0f;
+  --color-amber-bg:      #1e1408;
+
+  /* Font stacks */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-body:    'Barlow', system-ui, sans-serif;
+  --font-mono:    'Share Tech Mono', 'Courier New', monospace;
+}
+
+/* ── Global Base ───────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background-color: #141414;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d4b896;
+  background-color: #141414;
+  /* Subtle film-grain texture via inline SVG noise */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* ── Header ornament — diamond + line flourish ──────── */
+.header-ornament {
+  display: inline-block;
+  width: 48px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #c9944a 40%, #f0c040 50%, #c9944a 60%, transparent 100%);
+  position: relative;
+}
+.header-ornament::before {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 6px;
+  height: 6px;
+  background: #f0c040;
+  box-shadow: 0 0 6px rgba(240,192,64,0.5);
+}
+
+/* ── Focus-visible for keyboard users ─────────────── */
+:focus-visible {
+  outline: 2px solid rgba(240,192,64,0.5);
+  outline-offset: 2px;
+}
+
+/* ── Custom Scrollbar ──────────────────────────────── */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: #1e1a17; }
+::-webkit-scrollbar-thumb    { background: #4a3d33; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: #c9944a; }
+
+/* ── Number spin button — dim, not remove ──────────── */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { opacity: 0.25; }
+
+/* ── Custom OSRS-style checkbox ─────────────────────── */
+.checkbox-osrs {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  border: 1px solid #4a3d33;
+  background-color: #18150f;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.12s, background-color 0.12s;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.2);
+}
+.checkbox-osrs:hover {
+  border-color: #c9944a;
+  background-color: #1e1a12;
+}
+.checkbox-osrs:checked {
+  background-color: #0e1e0e;
+  border-color: #4a9e5c;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.55), 0 0 4px rgba(74,158,92,0.25);
+}
+.checkbox-osrs:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: 1.5px solid #4a9e5c;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* ── Segmented pill toggle (membership) ─────────────── */
+.seg-group {
+  display: flex;
+  border: 1px solid #4a3d33;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #18150f;
+}
+.seg-btn {
+  flex: 1;
+  padding: 0.3rem 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #6a5040;
+  transition: background-color 0.15s, color 0.15s;
+}
+.seg-btn + .seg-btn {
+  border-left: 1px solid #4a3d33;
+}
+.seg-btn:hover:not(.seg-active) {
+  background: #221e18;
+  color: #a08060;
+}
+.seg-btn.seg-active-f2p {
+  background: #0f1f0f;
+  color: #4a9e5c;
+  box-shadow: inset 0 1px 0 rgba(74,158,92,0.15);
+}
+.seg-btn.seg-active-members {
+  background: #1c1808;
+  color: #f0c040;
+  box-shadow: inset 0 1px 0 rgba(240,192,64,0.15);
+}
+
+/* ── Reusable Component Classes ────────────────────── */
+@layer components {
+
+  /* OSRS raised-stone panel — bevel effect via layered box-shadow */
+  .panel {
+    background-color: #241f1a;
+    border: 1px solid #c9944a;
+    border-radius: 2px;
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(240, 192, 64, 0.10),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+      inset 1px 0 0 rgba(240, 192, 64, 0.05),
+      inset -1px 0 0 rgba(0, 0, 0, 0.30);
+    padding: 1rem;
+  }
+
+  /* Recessed stone well — for inner containers */
+  .panel-inset {
+    background-color: #1e1a17;
+    border: 1px solid #3a302a;
+    border-radius: 1px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Dark input field — stone well */
+  .input-stone {
+    display: block;
+    width: 100%;
+    background-color: #18150f;
+    border: 1px solid #3d3428;
+    border-radius: 3px;
+    color: #d4b896;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    padding: 0.35rem 0.6rem;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.50);
+  }
+  .input-stone::placeholder { color: #584840; font-style: italic; }
+  .input-stone:focus {
+    border-color: #f0c040;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.50),
+                0 0 0 2px rgba(240, 192, 64, 0.15);
+  }
+
+  /* Monospace override for number inputs */
+  .input-mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  /* Primary call-to-action — gold-to-bronze gradient */
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #f0c040 0%, #c9944a 100%);
+    border: 1px solid #a07838;
+    border-radius: 2px;
+    color: #1a1208;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    width: 100%;
+    transition: filter 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.50),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .btn-gold:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 2px 12px rgba(240, 192, 64, 0.30),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .btn-gold:active:not(:disabled) { filter: brightness(0.95); }
+  .btn-gold:disabled { opacity: 0.40; cursor: not-allowed; }
+
+  /* Secondary / utility ghost button */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #4a3d33;
+    border-radius: 2px;
+    color: #a08060;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-ghost:hover { border-color: #c9944a; color: #d4b896; }
+  .btn-ghost:disabled { opacity: 0.40; cursor: not-allowed; }
+
+  /* Destructive ghost button */
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #8b2a2a;
+    border-radius: 2px;
+    color: #c94a4a;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-danger:hover { border-color: #c94a4a; color: #e06060; }
+
+  /* Section separator — subtle stone divider */
+  .section-sep {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #3a302a 30%, #4a3d33 50%, #3a302a 70%, transparent 100%);
+    margin: 0;
+  }
+
+  /* Amber-outlined action button (hiscores import) */
+  .btn-amber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #c9944a;
+    border-radius: 1px;
+    color: #c9944a;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn-amber:hover:not(:disabled) {
+    background-color: rgba(201, 148, 74, 0.12);
+    color: #f0c040;
+  }
+  .btn-amber:disabled { opacity: 0.40; cursor: not-allowed; }
+
+}
+
+/* ── Utility Classes ───────────────────────────────── */
+@layer utilities {
+  /* Font families */
+  .font-display   { font-family: var(--font-display); }
+  .font-body-osrs { font-family: var(--font-body); }
+  .font-mono-osrs { font-family: var(--font-mono); }
+
+  /* Text colors */
+  .text-gold          { color: #f0c040; }
+  .text-gold-dim      { color: #c9a830; }
+  .text-bronze        { color: #c9944a; }
+  .text-parchment     { color: #d4b896; }
+  .text-parchment-dim { color: #a08060; }
+  .text-green-osrs    { color: #4a9e5c; }
+  .text-red-osrs      { color: #c94a4a; }
+
+  /* Background colors */
+  .bg-obsidian        { background-color: #141414; }
+  .bg-stone           { background-color: #241f1a; }
+  .bg-stone-dark      { background-color: #1e1a17; }
+  .bg-stone-mid       { background-color: #2d2520; }
+  .bg-stone-light     { background-color: #3a302a; }
+  .bg-green-osrs      { background-color: #0f2218; }
+  .bg-red-osrs        { background-color: #220f0f; }
+  .bg-amber-osrs      { background-color: #1e1408; }
+
+  /* Border colors */
+  .border-stone-rim   { border-color: #4a3d33; }
+  .border-bronze      { border-color: #c9944a; }
+  .border-gold        { border-color: #f0c040; }
+
+  /* Cinzel small-caps category header */
+  .heading-category {
+    font-family: var(--font-display);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a08060;
+  }
+
+  /* Section divider */
+  .divider-stone {
+    border: none;
+    border-top: 1px solid #3a302a;
+  }
+}
